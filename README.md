@@ -20,20 +20,8 @@ A two-party desktop chat application with a WhatsApp-style dark UI. A **Server**
 
 ## ⚡ The Big Picture in 4 Steps
 
-```mermaid
-flowchart LR
-    A["✍️ 1. TYPE<br/>User writes<br/>'Hello'"]:::plain
-    B["🔐 2. ENCRYPT<br/>AES + Base64<br/>'k3J9x...=='"]:::cipher
-    C["🌐 3. SEND<br/>TCP socket<br/>port 3000"]:::net
-    D["🔓 4. DECRYPT<br/>Other side reads<br/>'Hello'"]:::plain
+<img width="2586" height="510" alt="image" src="https://github.com/user-attachments/assets/6c241bd1-561f-48d0-838b-304c93d4e76e" />
 
-    A ==> B ==> C ==> D
-
-    classDef plain  fill:#e8f5e9,stroke:#43a047,stroke-width:3px,color:#1b5e20
-    classDef cipher fill:#ffebee,stroke:#e53935,stroke-width:3px,color:#b71c1c
-    classDef net    fill:#f3e5f5,stroke:#8e24aa,stroke-width:3px,color:#4a148c
-    linkStyle default stroke:#fb8c00,stroke-width:4px
-```
 
 ---
 
@@ -58,37 +46,8 @@ Encryption_test/
 
 Both programs are built the same way: **UI → Encryption → Socket**. They are mirror images of each other.
 
-```mermaid
-flowchart LR
-    subgraph SERVER["🖥️  SERVER PROCESS"]
-        direction LR
-        SUI["🎨 Swing UI<br/>chat bubbles + input"]:::ui
-        SAES["🔐 AESUtil<br/>encrypt / decrypt"]:::crypto
-        SSOCK["🔌 ServerSocket :3000<br/>DataInput / OutputStream"]:::net
-        SUI <--> SAES <--> SSOCK
-    end
+<img width="2679" height="1581" alt="image" src="https://github.com/user-attachments/assets/0799dc90-1a06-4112-a10a-3d7eda02d973" />
 
-    subgraph CLIENT["💻  CLIENT PROCESS"]
-        direction LR
-        CSOCK["🔌 Socket to localhost:3000<br/>DataInput / OutputStream"]:::net
-        CAES["🔐 AESUtil<br/>encrypt / decrypt"]:::crypto
-        CUI["🎨 Swing UI<br/>chat bubbles + input"]:::ui
-        CSOCK <--> CAES <--> CUI
-    end
-
-    SSOCK <==>|"🔒 Encrypted Base64 text over TCP"| CSOCK
-
-    classDef ui     fill:#e0f7fa,stroke:#00acc1,stroke-width:2px,color:#006064
-    classDef crypto fill:#fff3e0,stroke:#fb8c00,stroke-width:2px,color:#e65100
-    classDef net    fill:#f3e5f5,stroke:#8e24aa,stroke-width:2px,color:#4a148c
-
-    style SERVER fill:#e3f2fd,stroke:#1565c0,stroke-width:3px,stroke-dasharray: 6 4,color:#0d47a1
-    style CLIENT fill:#e8f5e9,stroke:#2e7d32,stroke-width:3px,stroke-dasharray: 6 4,color:#1b5e20
-
-    linkStyle 4 stroke:#8e24aa,stroke-width:5px
-```
-
----
 
 ## ⚙️ How It Works
 
@@ -96,95 +55,18 @@ flowchart LR
 
 The server starts listening first. The client then connects, and both sides open streams and start a background listener.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant S as 🖥️ Server
-    participant C as 💻 Client
+<img width="2409" height="2961" alt="image" src="https://github.com/user-attachments/assets/299d148d-3490-4fbe-acf6-51d1bf009fc7" />
 
-    rect rgba(30, 136, 229, 0.15)
-        Note over S: 🟦 Server boots up
-        S->>S: new ServerSocket(3000)
-        S->>S: UI shows "Waiting for client..."
-    end
-
-    rect rgba(142, 36, 170, 0.15)
-        Note over S,C: 🟪 Handshake
-        C->>S: new Socket("localhost", 3000)
-        S->>S: ss.accept() returns a Socket
-    end
-
-    rect rgba(67, 160, 71, 0.15)
-        Note over S,C: 🟩 Ready to chat
-        S->>S: UI shows "Client Connected!"
-        S-->>C: Both open DataInputStream and DataOutputStream
-        Note over S,C: Each side starts a background thread that listens for messages
-    end
-```
 
 ### 2. Sending a message (example: the user types "Hello")
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor U1 as 👩 User A
-    participant A as 📤 Sender App
-    participant N as 🌐 TCP Network
-    participant B as 📥 Receiver App
-    actor U2 as 👨 User B
+<img width="3510" height="3150" alt="image" src="https://github.com/user-attachments/assets/92eec9c9-ab31-4850-86d4-fab2dbae0560" />
 
-    rect rgba(30, 136, 229, 0.15)
-        Note over U1,A: 🟦 SENDER SIDE
-        U1->>A: Types "Hello" and clicks Send
-        A->>A: 🔐 AES encrypt text into bytes
-        A->>A: 🔤 Base64 encode into "k3J9x...=="
-        A-->>U1: Shows green bubble on the right
-    end
-
-    rect rgba(142, 36, 170, 0.15)
-        Note over A,B: 🟪 IN TRANSIT (only cipher text is visible)
-        A->>N: dos.writeUTF("k3J9x...==")
-        N->>B: dis.readUTF() gives "k3J9x...=="
-    end
-
-    rect rgba(67, 160, 71, 0.15)
-        Note over B,U2: 🟩 RECEIVER SIDE
-        B->>B: 🔤 Base64 decode into bytes
-        B->>B: 🔓 AES decrypt into "Hello"
-        B-->>U2: Shows grey bubble on the left
-    end
-```
 
 ### 3. The encryption pipeline
 
-```mermaid
-flowchart LR
-    subgraph SENDER["📤 SENDER"]
-        direction LR
-        P1["📝 Plain text<br/>Hello"]:::plain
-        E1["🔐 AES encrypt<br/>128-bit key"]:::crypto
-        B1["🔤 Base64<br/>encode"]:::crypto
-        P1 -->|"getBytes UTF-8"| E1 --> B1
-    end
+<img width="3042" height="1581" alt="image" src="https://github.com/user-attachments/assets/567884d0-3742-47eb-a78c-971c3d1dc200" />
 
-    subgraph RECEIVER["📥 RECEIVER"]
-        direction LR
-        B2["🔤 Base64<br/>decode"]:::crypto
-        D1["🔓 AES decrypt<br/>same key"]:::crypto
-        P2["📝 Plain text<br/>Hello"]:::plain
-        B2 --> D1 -->|"new String UTF-8"| P2
-    end
-
-    B1 ==>|"writeUTF"| CT["🔒 CIPHER TEXT<br/>k3J9x...=="]:::cipher
-    CT ==>|"readUTF"| B2
-
-    classDef plain  fill:#e8f5e9,stroke:#43a047,stroke-width:2px,color:#1b5e20
-    classDef cipher fill:#ffebee,stroke:#e53935,stroke-width:3px,color:#b71c1c
-    classDef crypto fill:#fff3e0,stroke:#fb8c00,stroke-width:2px,color:#e65100
-
-    style SENDER   fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#0d47a1
-    style RECEIVER fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px,color:#1b5e20
-```
 
 **Why Base64?** AES output is raw binary, which is not guaranteed to be valid text. Base64 turns it into plain ASCII so `writeUTF` and `readUTF` can carry it without corruption.
 
@@ -192,58 +74,16 @@ flowchart LR
 
 Swing is single-threaded, so the work is split to keep the window responsive.
 
-```mermaid
-flowchart TB
-    subgraph EDT["🎨 UI THREAD (Event Dispatch Thread)"]
-        direction LR
-        CLICK["🖱️ Send button<br/>clicked"]:::ui
-        SEND["📤 sendMessage()<br/>encrypt + write"]:::crypto
-        DRAW["💬 addMessage()<br/>draw chat bubble"]:::ui
-        CLICK --> SEND
-    end
+<img width="1950" height="2448" alt="image" src="https://github.com/user-attachments/assets/b4354f04-a3ad-4e69-b3d8-7356bea11fcf" />
 
-    SOCK(("🌐<br/>Socket")):::net
-
-    subgraph BG["🔄 BACKGROUND THREAD"]
-        LOOP["👂 while true<br/>readUTF then decrypt"]:::crypto
-    end
-
-    SEND -->|"writeUTF"| SOCK
-    SOCK -->|"readUTF"| LOOP
-    LOOP -->|"SwingUtilities.invokeLater"| DRAW
-
-    classDef ui     fill:#e0f7fa,stroke:#00acc1,stroke-width:2px,color:#006064
-    classDef crypto fill:#fff3e0,stroke:#fb8c00,stroke-width:2px,color:#e65100
-    classDef net    fill:#f3e5f5,stroke:#8e24aa,stroke-width:3px,color:#4a148c
-
-    style EDT fill:#e1f5fe,stroke:#0277bd,stroke-width:3px,color:#01579b
-    style BG  fill:#fff8e1,stroke:#f9a825,stroke-width:3px,color:#f57f17
-```
 
 - **Background thread**: blocks on `readUTF()` waiting for incoming data. Doing this on the UI thread would freeze the window.
 - **`SwingUtilities.invokeLater`**: safely hands decrypted messages back to the UI thread so the bubble can be drawn.
 
 ### 5. What an eavesdropper sees
 
-```mermaid
-flowchart LR
-    ALICE["👩 Alice types<br/>Meet at 5 PM"]:::plain
-    ENC["🔐 Encrypt"]:::crypto
-    NET["🌐 Network cable<br/>x7Qp2Lm9...=="]:::cipher
-    DEC["🔓 Decrypt"]:::crypto
-    BOB["👨 Bob reads<br/>Meet at 5 PM"]:::plain
-    EVE["🕵️ Eavesdropper sees<br/>x7Qp2Lm9...==<br/>(gibberish)"]:::cipher
+<img width="2673" height="894" alt="image" src="https://github.com/user-attachments/assets/f91c08ef-baf6-48f8-8058-01032283af50" />
 
-    ALICE ==> ENC ==> NET ==> DEC ==> BOB
-    NET -.->|"sniffs traffic"| EVE
-
-    classDef plain  fill:#e8f5e9,stroke:#43a047,stroke-width:2px,color:#1b5e20
-    classDef cipher fill:#ffebee,stroke:#e53935,stroke-width:2px,color:#b71c1c
-    classDef crypto fill:#fff3e0,stroke:#fb8c00,stroke-width:2px,color:#e65100
-
-    linkStyle 0,1,2,3 stroke:#8e24aa,stroke-width:4px
-    linkStyle 4 stroke:#e53935,stroke-width:3px,stroke-dasharray: 5 5
-```
 
 > ⚠️ This only holds as long as the key stays secret. In this project the key is hard-coded in the source, so anyone who has the code can decrypt (see Limitations below).
 
